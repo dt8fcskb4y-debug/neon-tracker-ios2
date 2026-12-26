@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071311">
+<title>Цели и смены</title>
+<style>
+:root{
+  --bg:#07110f;--panel:#101b19;--panel2:#142522;--line:rgba(132,170,158,.22);
+  --text:#edf5f2;--muted:#91a49d;--green:#00e89a;--green2:#00bd7b;
+  --danger:#ff6b76;--shadow:0 18px 55px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183b32 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{width:min(1120px,100%);margin:0 auto;padding:24px 24px 112px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:12px}
+.brand{font-weight:750;font-size:19px;letter-spacing:.02em}
+.brand span{color:var(--green)}
+.page-pill{border:1px solid var(--green);box-shadow:0 0 16px #00e89a44,inset 0 0 12px #00e89a18;border-radius:22px;padding:8px 26px;font-size:18px;font-weight:650;letter-spacing:.02em}
+.header-actions{display:flex;gap:10px;align-items:center}
+.ghost,.primary,.danger-btn{border:1px solid var(--line);border-radius:12px;background:#14201e;color:var(--text);padding:9px 13px}
+.primary{background:linear-gradient(135deg,#00d88e,#00a96d);border-color:#00e89a;color:#001a12;font-weight:750;box-shadow:0 0 18px #00e89a2e}
+.danger-btn{color:#ff9da4;border-color:#743b43}
+.summary-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:16px;margin-bottom:18px}
+.panel{background:linear-gradient(145deg,rgba(24,43,39,.96),rgba(12,23,21,.98));border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.money-summary{display:grid;grid-template-columns:1fr 132px;align-items:center;gap:14px}
+.metric{margin:0 0 12px}
+.metric:last-child{margin-bottom:0}
+.metric-label{color:#b4c5bf;font-size:14px}
+.metric-value{font-size:clamp(22px,3vw,30px);font-weight:750;letter-spacing:-.03em}
+.progress-track{height:7px;background:#07110f;border-radius:99px;overflow:hidden;margin-top:7px;border:1px solid #20332e}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green2),#20ffc0);border-radius:99px;box-shadow:0 0 12px #00e89a88;transition:width .35s}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--progress,0%),#1c302b 0);position:relative;box-shadow:0 0 20px #00e89a2c}
+.ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#10201c}
+.ring strong{position:relative;font-size:24px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stat-label{color:#b4c5bf;font-size:13px}
+.stat-number{font-size:26px;font-weight:750;margin:2px 0 7px}
+.stat-sub{font-size:12px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}
+.section-head h2{font-size:18px;margin:0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,.field,input,textarea{background:#0b1513;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none;width:100%}
+select:focus,.field:focus,input:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #00e89a18}
+select{width:auto;min-width:170px}
+.goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.goal-card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(155deg,#172522,#0d1715);padding:12px;min-width:0;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.goal-card:focus-visible{outline:2px solid var(--green);outline-offset:3px}.goal-card:hover{border-color:#00e89a99;transform:translateY(-2px);box-shadow:0 10px 28px #00e89a13}
+.goal-card.completed{border-color:#00e89a99}
+.goal-photo{width:100%;height:160px;object-fit:cover;border-radius:12px;background:linear-gradient(135deg,#263a34,#0b1513);display:block}
+.photo-placeholder{height:160px;border-radius:12px;background:linear-gradient(135deg,#1e342e,#0a1512);display:grid;place-items:center;color:#71877e;font-size:42px}
+.goal-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:11px 2px 4px}
+.goal-title{font-weight:700;overflow-wrap:anywhere}
+.priority{color:#ffc86b;font-size:12px;white-space:nowrap}
+.goal-lines{font-size:13px;color:#c5d1cc;display:grid;gap:3px;margin:7px 2px}
+.goal-lines b{color:#fff;font-weight:650}
+.goal-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:10px 2px 1px;color:var(--muted);font-size:11px}
+.status{color:var(--green)}
+.empty{border:1px dashed #3b5b50;border-radius:18px;padding:34px;text-align:center;color:var(--muted);grid-column:1/-1}
+.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;padding:12px 18px max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#07110fdd,#050b0a);border-top:1px solid #294039;display:flex;justify-content:center;gap:14px;backdrop-filter:blur(16px)}
+.nav-btn{width:94px;height:54px;border-radius:17px;border:1px solid var(--line);background:#101917;color:#dbe5e0;font-size:28px;display:grid;place-items:center;transition:.2s}
+.nav-btn.active{border:2px solid var(--green);color:var(--green);box-shadow:0 0 18px #00e89a55,inset 0 0 12px #00e89a15}
+.calendar-panel{padding:18px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calendar-head strong{font-size:20px;letter-spacing:.02em}
+.month-nav{border:0;background:transparent;color:#b8c8c2;font-size:27px;padding:0 9px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekday{text-align:center;color:#9eafa8;font-size:11px;padding:5px 0}
+.day{aspect-ratio:1;border:1px solid transparent;border-radius:50%;background:transparent;color:#edf5f2;display:grid;place-items:center;position:relative;font-size:14px;min-width:0}
+.day:hover{border-color:#00e89a77}
+.day.other{color:#9aaca5}
+.day.has-shift{background:var(--green2);color:#001a12;font-weight:750;box-shadow:0 0 13px #00e89a44}
+.day.selected{outline:2px solid #d6fff0;outline-offset:2px}
+.day.today:not(.has-shift){border-color:var(--green)}
+.calendar-stats{display:grid;gap:14px;margin-top:20px}
+.month-stat{font-size:15px}
+.month-stat-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px}
+.month-stat-head span:last-child{font-weight:700}
+.overlay{position:fixed;inset:0;background:#020807b8;backdrop-filter:blur(7px);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+body.modal-open{overflow:hidden}
+.sheet[role="dialog"]{outline:none}
+.goal-card{display:block;width:100%;text-align:left;color:inherit;font:inherit}
+.day{min-height:40px;min-width:40px}
+.shift-status-help{color:var(--muted);font-size:12px}
+.sheet{width:min(620px,100%);max-height:min(90vh,900px);overflow:auto;background:linear-gradient(155deg,#1a2b26,#0b1513);border:1px solid #477263;border-radius:24px;padding:20px;box-shadow:0 24px 80px #000b;animation:rise .2s ease}
+@keyframes rise{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.sheet-head h2{margin:0;font-size:20px}
+.close{border:0;background:#263a34;color:#dce8e2;border-radius:50%;width:34px;height:34px;font-size:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-group{display:grid;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:13px;color:#b8c8c1}
+textarea{resize:vertical;min-height:82px}
+.sheet-actions{display:flex;gap:9px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.sheet-actions .right{display:flex;gap:9px;margin-left:auto}
+.photo-preview{width:100%;height:155px;object-fit:cover;border-radius:13px;border:1px solid var(--line);display:none}
+.file-label{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border:1px dashed #5c8274;border-radius:11px;color:#c8d8d1;cursor:pointer}
+.file-label input{display:none}
+.quick-add{border:1px solid #00e89a66;background:#06251b;color:#8effce;padding:10px 13px;border-radius:11px}
+.history-list{display:grid;gap:9px;margin-top:12px}
+.history-item{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;background:#0b1714;border:1px solid var(--line);border-radius:12px}
+.history-item small{display:block;color:var(--muted);margin-top:2px}
+.positive{color:var(--green);font-weight:700}
+.shift-switch{display:flex;gap:9px}
+.shift-switch button{flex:1}
+.shift-switch button.selected{border-color:var(--green);color:var(--green);background:#063023}
+.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#d9fff0;color:#002016;padding:10px 16px;border-radius:12px;font-weight:650;z-index:90;transition:.2s;box-shadow:0 8px 25px #0008}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+@media(max-width:680px){
+ .app{padding:17px 14px 105px}.topbar{margin-bottom:18px}.brand{font-size:16px}.page-pill{font-size:16px;padding:7px 19px}
+ .summary-grid{grid-template-columns:1fr}.money-summary{grid-template-columns:1fr 105px;padding:17px}.ring{width:98px;height:98px}.ring strong{font-size:20px}
+ .stats{gap:12px}.panel{padding:16px}.goal-grid{gap:10px}.goal-card{padding:9px}.goal-photo,.photo-placeholder{height:116px}.goal-title{font-size:13px}.goal-lines{font-size:11px}.goal-foot{font-size:10px;display:block}.goal-foot span{display:block;margin-top:3px}
+ .section-head{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.toolbar select{flex:1;min-width:0}
+ .calendar-panel{padding:12px}.calendar-grid{gap:3px}.day{font-size:13px}.weekday{font-size:10px}
+ .form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.sheet{padding:17px;border-radius:22px 22px 18px 18px}.overlay{padding:8px}
+}
+@media(max-width:380px){.goal-grid{grid-template-columns:1fr}.goal-photo,.photo-placeholder{height:170px}.goal-title{font-size:15px}.goal-lines{font-size:13px}}
+/* end responsive */
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">NEON <span>TRACKER</span></div>
+    <div class="page-pill" id="pageTitle">Цели</div>
+    <div class="header-actions"></div>
+  </header>
+
+  <main id="goalsPage">
+    <section class="summary-grid">
+      <div class="panel money-summary">
+        <div>
+          <div class="metric"><div class="metric-label">Накоплено</div><div class="metric-value" id="savedTotal">0 ₽</div><div class="progress-track"><div class="progress-fill" id="savedBar"></div></div></div>
+          <div class="metric"><div class="metric-label">По плану</div><div class="metric-value" id="plannedTotal">0 ₽</div><div class="progress-track"><div class="progress-fill" id="plannedBar"></div></div></div>
+        </div>
+        <div class="ring" id="progressRing"><strong id="progressText">0%</strong></div>
+      </div>
+      <div class="panel stats">
+        <div><div class="stat-label">Всего целей</div><div class="stat-number" id="totalGoals">0</div><div class="progress-track"><div class="progress-fill" id="totalBar"></div></div></div>
+        <div><div class="stat-label">Активно</div><div class="stat-number" id="activeGoals">0</div><div class="progress-track"><div class="progress-fill" id="activeBar"></div></div></div>
+        <div><div class="stat-label">Завершено</div><div class="stat-number" id="completedGoals">0</div><div class="progress-track"><div class="progress-fill" id="completedBar"></div></div></div>
+        <div><div class="stat-label">Осталось собрать</div><div class="stat-number" id="remainingTotal">0 ₽</div><div class="stat-sub">По активным целям</div></div>
+      </div>
+    </section>
+    <div class="section-head">
+      <h2>Мои цели</h2>
+      <div class="toolbar">
+        <select id="sortGoals" aria-label="Сортировка целей">
+          <option value="priority">Приоритет: высокий → низкий</option>
+          <option value="priority-low">Приоритет: низкий → высокий</option>
+          <option value="progress">Сначала ближе к цели</option>
+          <option value="newest">Сначала новые</option>
+          <option value="name">По названию</option>
+        </select>
+        <button class="primary" id="addGoal">＋ Добавить цель</button>
+      </div>
+    </div>
+    <section class="goal-grid" id="goalGrid"></section>
+  </main>
+
+  <main id="shiftsPage" class="hidden">
+    <section class="panel calendar-panel">
+      <div class="calendar-head">
+        <button class="month-nav" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+        <strong id="monthLabel">МЕСЯЦ</strong>
+        <button class="month-nav" id="nextMonth" aria-label="Следующий месяц">›</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </section>
+    <section class="panel calendar-stats">
+      <div class="month-stat"><div class="month-stat-head"><span>Смен в месяце всего</span><span id="shiftCount">0</span></div><div class="progress-track"><div class="progress-fill" id="shiftCountBar"></div></div></div>
+      <div class="month-stat"><div class="month-stat-head"><span>Смен отработано</span><span id="workedCount">0</span></div><div class="progress-track"><div class="progress-fill" id="workedBar"></div></div></div>
+      <div class="month-stat"><div class="month-stat-head"><span>Смен осталось</span><span id="remainingShifts">0</span></div><div class="progress-track"><div class="progress-fill" id="remainingShiftBar"></div></div></div>
+      <div class="month-stat"><div class="month-stat-head"><span>Доход за месяц (фактически)</span><span id="monthIncome">0 ₽</span></div><div class="progress-track"><div class="progress-fill" id="incomeBar"></div></div></div>
+      <div class="month-stat"><div class="month-stat-head"><span>Прогноз дохода (запланированные смены)</span><span id="plannedIncome">0 ₽</span></div><div class="progress-track"><div class="progress-fill" id="plannedIncomeBar"></div></div></div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="navGoals" aria-label="Финансовые цели" aria-pressed="true">₽</button>
+  <button class="nav-btn" id="navShifts" aria-label="График смен" aria-pressed="false">⚒</button>
+</nav>
+
+<!-- Goal editor -->
+<div class="overlay" id="goalOverlay">
+  <section class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="sheet-head"><h2 id="goalModalTitle">Новая цель</h2><button class="close" data-close="goalOverlay">×</button></div>
+    <form id="goalForm">
+      <input type="hidden" id="goalId">
+      <div class="form-grid">
+        <div class="form-group full"><label for="goalName">Название</label><input id="goalName" required maxlength="80" placeholder="Например, новый телефон"></div>
+        <div class="form-group full"><label for="goalDescription">Описание</label><textarea id="goalDescription" placeholder="Дополнительная информация"></textarea></div>
+        <div class="form-group"><label for="goalPrice">Стоимость, ₽</label><input id="goalPrice" type="number" min="0.01" step="0.01" required placeholder="5000"></div>
+        <div class="form-group"><label for="goalPriority">Приоритет (1–5)</label><select id="goalPriority"><option value="1">1 — низкий</option><option value="2">2 — ниже среднего</option><option value="3" selected>3 — средний</option><option value="4">4 — высокий</option><option value="5">5 — максимальный</option></select></div>
+        <div class="form-group"><label for="goalDate">Желаемая дата</label><input id="goalDate" type="date"></div>
+        <div class="form-group"><label for="goalStatus">Статус</label><select id="goalStatus"><option value="active">Активная</option><option value="cancelled">Отменена</option></select></div>
+        <div class="form-group full"><label>Фотография цели</label><img id="photoPreview" class="photo-preview" alt="Предпросмотр фото"><div style="display:flex;gap:9px;flex-wrap:wrap"><label class="file-label" id="addPhotoLabel">＋ Добавить фото<input type="file" id="goalPhoto" accept="image/*"></label><label class="file-label hidden" id="replacePhotoLabel">↻ Заменить фото<input type="file" id="replaceGoalPhoto" accept="image/*"></label><button type="button" class="danger-btn hidden" id="removePhoto">Удалить фото</button></div></div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="danger-btn hidden" id="deleteGoal">Удалить цель</button>
+        <div class="right"><button type="button" class="ghost" data-close="goalOverlay">Отмена</button><button class="primary" type="submit">Сохранить</button></div>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Goal details / top-up / history -->
+<div class="overlay" id="detailOverlay">
+  <section class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="sheet-head"><h2 id="detailTitle">Цель</h2><button class="close" data-close="detailOverlay">×</button></div>
+    <div id="detailContent"></div>
+    <div class="sheet-actions"><button class="ghost" id="openHistory">История операций</button><div class="right"><button class="ghost" id="editGoalBtn">Изменить</button><button class="primary" id="topupGoalBtn">＋ Пополнить цель</button></div></div>
+  </section>
+</div>
+
+<div class="overlay" id="topupOverlay">
+  <section class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="sheet-head"><h2>Пополнить цель</h2><button class="close" data-close="topupOverlay">×</button></div>
+    <form id="topupForm">
+      <div class="form-group"><label for="topupAmount">Сумма пополнения, ₽</label><input id="topupAmount" type="number" min="0.01" step="0.01" required placeholder="1000"></div>
+      <div class="form-group" style="margin-top:12px"><label for="topupNote">Комментарий (необязательно)</label><input id="topupNote" placeholder="Например, зарплата"></div>
+      <div class="sheet-actions"><span></span><div class="right"><button type="button" class="ghost" data-close="topupOverlay">Отмена</button><button class="primary">Пополнить</button></div></div>
+    </form>
+  </section>
+</div>
+
+<div class="overlay" id="historyOverlay">
+  <section class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="sheet-head"><h2>История операций</h2><button class="close" data-close="historyOverlay">×</button></div>
+    <div id="historyContent" class="history-list"></div>
+  </section>
+</div>
+
+<!-- Shift editor -->
+<div class="overlay" id="shiftOverlay">
+  <section class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="sheet-head"><h2 id="shiftModalTitle">Смена</h2><button class="close" data-close="shiftOverlay">×</button></div>
+    <form id="shiftForm">
+      <input type="hidden" id="shiftDate">
+      <div class="form-group"><label for="shiftStatus">Статус смены</label><select id="shiftStatus"><option value="none">Нет смены</option><option value="planned">Запланирована</option><option value="worked">Отработана</option><option value="cancelled">Отменена</option><option value="missed">Не состоялась</option></select><div class="shift-status-help">Доход учитывается фактически только у смен со статусом «Отработана».</div></div>
+      <div class="form-group" id="shiftEarningsGroup" style="margin-top:14px"><label for="shiftEarnings">Заработок за смену, ₽</label><input id="shiftEarnings" type="number" min="0" step="0.01" placeholder="5000"></div>
+      <div class="form-group" style="margin-top:12px"><label for="shiftNote">Комментарий (необязательно)</label><input id="shiftNote" placeholder="Например, дневная смена"></div>
+      <div class="sheet-actions"><button type="button" class="danger-btn hidden" id="deleteShift">Удалить смену</button><div class="right"><button type="button" class="ghost" data-close="shiftOverlay">Отмена</button><button class="primary">Сохранить</button></div></div>
+    </form>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY='neon_tracker_mvp_v1', MAX_PHOTO_BYTES=2*1024*1024, MAX_IMAGE_SIDE=1400;
+  const $=id=>document.getElementById(id);
+  const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0)+' ₽';
+  const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const dateLabel=s=>s?new Date(s+'T12:00:00').toLocaleDateString('ru-RU'):'Не указана';
+  const monthNames=['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
+  const validNumber=(v,min=0,max=1e12)=>Number.isFinite(Number(v))&&Number(v)>=min&&Number(v)<=max;
+  const validPhoto=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v);
+  let state=loadState(),currentMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  let selectedGoalId=null,pendingPhoto=null,isPhotoLoading=false,activeDialog=null,lastFocused=null;
+
+  function loadState(){
+    let raw={};try{raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch(e){console.warn('Повреждённые данные NEON TRACKER:',e)}
+    const goals=Array.isArray(raw.goals)?raw.goals.filter(g=>g&&typeof g==='object'&&typeof g.name==='string'&&validNumber(g.price,0.01)&&typeof g.id==='string').map(g=>({
+      id:g.id,name:g.name.slice(0,80),description:typeof g.description==='string'?g.description:'',price:Number(g.price),priority:validNumber(g.priority,1,5)?Math.round(Number(g.priority)):3,date:typeof g.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(g.date)?g.date:'',status:g.status==='cancelled'?'cancelled':'active',photo:validPhoto(g.photo)?g.photo:null,
+      history:Array.isArray(g.history)?g.history.filter(x=>x&&validNumber(x.amount,0.01)&&Number.isFinite(Number(x.date))).map(x=>({amount:Number(x.amount),date:Number(x.date),note:typeof x.note==='string'?x.note.slice(0,300):''})):[],createdAt:Number.isFinite(Number(g.createdAt))?Number(g.createdAt):Date.now()
+    })):[];
+    const shifts={};if(raw.shifts&&typeof raw.shifts==='object'&&!Array.isArray(raw.shifts)){
+      for(const [date,v] of Object.entries(raw.shifts)){
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!v||typeof v!=='object')continue;
+        // Legacy entries are conservatively migrated as planned; a past date alone does not prove attendance.
+        const status=['planned','worked','cancelled','missed','none'].includes(v.status)?v.status:(v.hasShift===false?'none':v.hasShift===true?'planned':'none');
+        shifts[date]={hasShift:status!=='none',status,earnings:validNumber(v.earnings,0)?Number(v.earnings):0,note:typeof v.note==='string'?v.note.slice(0,300):''};
+      }
+    }
+    return {goals,shifts};
+  }
+  function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true}catch(e){console.error(e);toast(e?.name==='QuotaExceededError'?'Не хватает места для сохранения. Удалите или уменьшите фотографии.':'Не удалось сохранить данные. Проверьте доступ к хранилищу браузера.');return false}}
+  function transact(mutator){const before=JSON.stringify(state);try{mutator();if(save())return true}catch(e){console.error(e)}Object.assign(state,JSON.parse(before));return false}
+  function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
+  function show(id){const el=$(id);if(!el)return;lastFocused=document.activeElement;activeDialog=el;el.classList.add('show');document.body.classList.add('modal-open');const dialog=el.querySelector('[role="dialog"]');if(dialog){const heading=dialog.querySelector('h2');if(heading){if(!heading.id)heading.id='dialog-title-'+id;dialog.setAttribute('aria-labelledby',heading.id)}}(dialog?.querySelector('input,button,select,textarea,[tabindex="0"]')||dialog)?.focus()}
+  function hide(id){const el=$(id);if(!el)return;el.classList.remove('show');if(!document.querySelector('.overlay.show')){document.body.classList.remove('modal-open');activeDialog=null;if(lastFocused?.isConnected)lastFocused.focus()}}
+  function setBar(id,value){$(id).style.width=Math.max(0,Math.min(100,value||0))+'%'}
+  function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function goalSaved(g){return (g.history||[]).reduce((sum,x)=>sum+(validNumber(x.amount,0)?Number(x.amount):0),0)}
+  function isComplete(g){return g.status!=='cancelled'&&goalSaved(g)>=Number(g.price||0)&&Number(g.price)>0}
+  function activeGoals(){return state.goals.filter(g=>g.status!=='cancelled'&&!isComplete(g))}
+  function safeImageElement(src,cls,alt=''){if(!validPhoto(src))return null;const img=document.createElement('img');img.className=cls;img.alt=alt;img.src=src;return img}
+  function renderGoals(){
+    const included=state.goals.filter(g=>g.status!=='cancelled');
+    const totalPlan=included.reduce((s,g)=>s+g.price,0),totalSaved=included.reduce((s,g)=>s+goalSaved(g),0);
+    const progress=totalPlan>0?Math.min(100,totalSaved/totalPlan*100):0,active=activeGoals().length,completed=included.filter(isComplete).length;
+    const remaining=activeGoals().reduce((s,g)=>s+Math.max(0,g.price-goalSaved(g)),0);
+    $('savedTotal').textContent=money(totalSaved);$('plannedTotal').textContent=money(totalPlan);$('progressText').textContent=Math.round(progress)+'%';$('progressRing').style.setProperty('--progress',progress+'%');setBar('savedBar',progress);setBar('plannedBar',100);
+    $('totalGoals').textContent=state.goals.length;$('activeGoals').textContent=active;$('completedGoals').textContent=completed;$('remainingTotal').textContent=money(remaining);
+    setBar('totalBar',state.goals.length?100:0);setBar('activeBar',state.goals.length?active/state.goals.length*100:0);setBar('completedBar',state.goals.length?completed/state.goals.length*100:0);
+    let list=[...state.goals],sort=$('sortGoals').value;
+    if(sort==='priority')list.sort((a,b)=>b.priority-a.priority);if(sort==='priority-low')list.sort((a,b)=>a.priority-b.priority);
+    if(sort==='progress')list.sort((a,b)=>(goalSaved(b)/b.price)-(goalSaved(a)/a.price));if(sort==='newest')list.sort((a,b)=>b.createdAt-a.createdAt);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+    const grid=$('goalGrid');grid.innerHTML='';
+    if(!list.length){grid.innerHTML='<div class="empty">Пока нет целей. Добавьте первую цель, чтобы начать отслеживать накопления.</div>';return}
+    list.forEach(g=>{
+      const saved=goalSaved(g),price=g.price,remaining=Math.max(0,price-saved),pct=price?Math.min(100,saved/price*100):0,complete=isComplete(g);
+      const card=document.createElement('button');card.type='button';card.className=`goal-card ${complete?'completed':''}`;card.dataset.goal=g.id;card.setAttribute('aria-label',`Открыть цель ${g.name}, приоритет ${g.priority} из 5`);
+      const image=safeImageElement(g.photo,'goal-photo',`Фото цели ${g.name}`);if(image)card.append(image);else{const ph=document.createElement('div');ph.className='photo-placeholder';ph.textContent='＋';card.append(ph)}
+      const title=document.createElement('div');title.className='goal-title-row';title.innerHTML=`<div class="goal-title">${escapeHtml(g.name)}</div><span class="priority">★ ${g.priority}/5</span>`;card.append(title);
+      const lines=document.createElement('div');lines.className='goal-lines';lines.innerHTML=`<div>Цель: <b>${money(price)}</b></div><div>Накоплено: <b>${money(saved)}</b></div><div>Осталось: <b>${money(remaining)}</b></div>`;card.append(lines);
+      const track=document.createElement('div');track.className='progress-track';const fill=document.createElement('div');fill.className='progress-fill';fill.style.width=pct+'%';track.append(fill);card.append(track);
+      const foot=document.createElement('div');foot.className='goal-foot';foot.innerHTML=`<span>${complete?'<span class="status">✓ Достигнута</span>':g.status==='cancelled'?'Отменена':'Активная'}</span><span>Дата: ${dateLabel(g.date)}</span>`;card.append(foot);
+      card.addEventListener('click',()=>openGoalDetail(g.id));grid.append(card);
+    });
+  }
+  function openGoalForm(id=null){
+    const g=id?state.goals.find(x=>x.id===id):null;selectedGoalId=id;pendingPhoto=g?.photo||null;isPhotoLoading=false;
+    $('goalModalTitle').textContent=g?'Изменить цель':'Новая цель';$('goalId').value=g?.id||'';$('goalName').value=g?.name||'';$('goalDescription').value=g?.description||'';$('goalPrice').value=g?.price??'';$('goalPriority').value=String(g?.priority||3);$('goalDate').value=g?.date||'';$('goalStatus').value=g?.status==='cancelled'?'cancelled':'active';
+    $('photoPreview').src=pendingPhoto||'';$('photoPreview').style.display=pendingPhoto?'block':'none';$('goalPhoto').value='';$('replaceGoalPhoto').value='';$('addPhotoLabel').classList.toggle('hidden',!!pendingPhoto);$('replacePhotoLabel').classList.toggle('hidden',!pendingPhoto);$('removePhoto').classList.toggle('hidden',!pendingPhoto);
+    $('deleteGoal').classList.toggle('hidden',!g);hide('detailOverlay');show('goalOverlay');
+  }
+  function openGoalDetail(id){
+    const g=state.goals.find(x=>x.id===id);if(!g)return;selectedGoalId=id;const saved=goalSaved(g),price=g.price,complete=isComplete(g);
+    $('detailTitle').textContent=g.name;$('detailContent').innerHTML='';
+    const img=safeImageElement(g.photo,'goal-photo','Фото цели');if(img){img.style.height='190px';img.style.marginBottom='14px';$('detailContent').append(img)}
+    const desc=document.createElement('p');desc.style.cssText='color:#b8c8c1;margin:0 0 12px';desc.textContent=g.description||'Описание не добавлено';$('detailContent').append(desc);
+    const info=document.createElement('div');info.className='form-grid';info.innerHTML=`<div><small style="color:#9eafa8">Стоимость</small><div style="font-size:20px;font-weight:700">${money(price)}</div></div><div><small style="color:#9eafa8">Накоплено</small><div style="font-size:20px;font-weight:700;color:var(--green)">${money(saved)}</div></div><div><small style="color:#9eafa8">Осталось</small><div style="font-size:20px;font-weight:700">${money(Math.max(0,price-saved))}</div></div><div><small style="color:#9eafa8">Приоритет</small><div style="font-size:20px;font-weight:700;color:#ffc86b">${g.priority}/5</div></div>`;$('detailContent').append(info);
+    const status=document.createElement('p');status.style.cssText=`color:${complete?'var(--green)':'#b8c8c1'};margin:10px 0 0`;status.textContent=complete?'Цель достигнута автоматически':g.status==='cancelled'?'Цель отменена':'Желаемая дата: '+dateLabel(g.date);$('detailContent').append(status);
+    show('detailOverlay');
+  }
+  function renderHistory(){const g=state.goals.find(x=>x.id===selectedGoalId);if(!g)return;const entries=[...(g.history||[])].sort((a,b)=>b.date-a.date);$('historyContent').innerHTML=entries.length?entries.map(x=>`<div class="history-item"><div><b>Пополнение</b><small>${new Date(x.date).toLocaleString('ru-RU')}${x.note?' · '+escapeHtml(x.note):''}</small></div><div class="positive">+${money(x.amount)}</div></div>`).join(''):'<div class="empty">Операций пока нет. Пополнения цели будут отображаться здесь.</div>';show('historyOverlay')}
+  function renderCalendar(){
+    const year=currentMonth.getFullYear(),month=currentMonth.getMonth();$('monthLabel').textContent=monthNames[month]+' '+year;
+    const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate();let cells=[];
+    ['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'].forEach(x=>cells.push(`<div class="weekday">${x}</div>`));
+    for(let i=0;i<42;i++){let d,other=false;if(i<offset){d=new Date(year,month-1,prevDays-offset+i+1);other=true}else if(i>=offset+days){d=new Date(year,month+1,i-offset-days+1);other=true}else d=new Date(year,month,i-offset+1);
+      const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,shift=state.shifts[iso],scheduled=!!shift&&['planned','worked'].includes(shift.status),classes=['day',other?'other':'',scheduled?'has-shift':'',iso===todayISO()?'today':''].filter(Boolean).join(' ');
+      cells.push(`<button type="button" class="${classes}" data-date="${iso}" aria-label="${dateLabel(iso)}${scheduled?', смена':''}" aria-pressed="false">${d.getDate()}</button>`)
+    }
+    $('calendarGrid').innerHTML=cells.join('');document.querySelectorAll('.day').forEach(el=>el.addEventListener('click',()=>openShift(el.dataset.date)));
+    const prefix=`${year}-${String(month+1).padStart(2,'0')}-`,monthShifts=Object.entries(state.shifts).filter(([date,s])=>date.startsWith(prefix)&&['planned','worked'].includes(s.status));
+    const worked=monthShifts.filter(([,s])=>s.status==='worked').length,total=monthShifts.length,remaining=monthShifts.filter(([,s])=>s.status==='planned').length;
+    const actualIncome=monthShifts.filter(([,s])=>s.status==='worked').reduce((sum,[,s])=>sum+s.earnings,0),forecast=monthShifts.filter(([,s])=>s.status==='planned').reduce((sum,[,s])=>sum+s.earnings,0);
+    $('shiftCount').textContent=total;$('workedCount').textContent=worked;$('remainingShifts').textContent=remaining;$('monthIncome').textContent=money(actualIncome);$('plannedIncome').textContent=money(forecast);
+    setBar('shiftCountBar',total?100:0);setBar('workedBar',total?worked/total*100:0);setBar('remainingShiftBar',total?remaining/total*100:0);setBar('incomeBar',actualIncome>0?100:0);setBar('plannedIncomeBar',forecast>0?100:0);
+  }
+  function openShift(date){const s=state.shifts[date];$('shiftDate').value=date;$('shiftModalTitle').textContent='Смена · '+dateLabel(date);$('shiftStatus').value=s?.status||'planned';$('shiftEarnings').value=s?.earnings??'';$('shiftNote').value=s?.note??'';$('deleteShift').classList.toggle('hidden',!s);updateShiftForm();show('shiftOverlay')}
+  function updateShiftForm(){const status=$('shiftStatus').value;$('shiftEarningsGroup').classList.toggle('hidden',status==='none'||status==='cancelled'||status==='missed');}
+  function switchPage(page){const goals=page==='goals';$('goalsPage').classList.toggle('hidden',!goals);$('shiftsPage').classList.toggle('hidden',goals);$('navGoals').classList.toggle('active',goals);$('navShifts').classList.toggle('active',!goals);$('navGoals').setAttribute('aria-pressed',String(goals));$('navShifts').setAttribute('aria-pressed',String(!goals));$('pageTitle').textContent=goals?'Цели':'Смены';if(!goals)renderCalendar()}
+  async function compressImage(file){
+    if(!file.type.startsWith('image/'))throw new Error('Выберите файл изображения');
+    if(file.size>12*1024*1024)throw new Error('Исходное фото должно быть меньше 12 МБ');
+    const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Не удалось прочитать фотографию'));reader.readAsDataURL(file)});
+    const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Файл изображения повреждён'));image.src=data});
+    const scale=Math.min(1,MAX_IMAGE_SIDE/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    let result=canvas.toDataURL('image/jpeg',.78),quality=.68;
+    while(result.length*0.75>MAX_PHOTO_BYTES&&quality>=.4){result=canvas.toDataURL('image/jpeg',quality);quality-=.1}
+    if(result.length*0.75>MAX_PHOTO_BYTES)throw new Error('Фото слишком большое даже после сжатия');return result;
+  }
+  function photoTotal(exceptId=null,newPhoto=null){return state.goals.reduce((sum,g)=>sum+(g.id===exceptId?0:(g.photo?.length||0)),0)+(newPhoto?.length||0)}
+  async function handleGoalPhotoChange(e){const file=e.target.files?.[0];if(!file)return;isPhotoLoading=true;$('goalForm').querySelector('[type="submit"]').disabled=true;
+    try{const compressed=await compressImage(file);if(photoTotal(selectedGoalId,compressed)>2.7*1024*1024)throw new Error('Общий объём фотографий ограничен 2,7 МБ. Удалите или замените другое фото.');pendingPhoto=compressed;$('photoPreview').src=pendingPhoto;$('photoPreview').style.display='block';$('addPhotoLabel').classList.add('hidden');$('replacePhotoLabel').classList.remove('hidden');$('removePhoto').classList.remove('hidden')}
+    catch(err){toast(err.message||'Ошибка обработки фотографии')}finally{isPhotoLoading=false;$('goalForm').querySelector('[type="submit"]').disabled=false;e.target.value=''}
+  }
+  $('addGoal').onclick=()=>openGoalForm();$('sortGoals').onchange=renderGoals;$('goalPhoto').onchange=handleGoalPhotoChange;$('replaceGoalPhoto').onchange=handleGoalPhotoChange;
+  $('removePhoto').onclick=()=>{pendingPhoto=null;$('photoPreview').removeAttribute('src');$('photoPreview').style.display='none';$('addPhotoLabel').classList.remove('hidden');$('replacePhotoLabel').classList.add('hidden');$('removePhoto').classList.add('hidden')};
+  $('goalForm').onsubmit=e=>{e.preventDefault();if(isPhotoLoading){toast('Дождитесь завершения обработки фотографии');return}const id=$('goalId').value||String(Date.now()),existing=state.goals.find(g=>g.id===id),price=Number($('goalPrice').value),priority=Number($('goalPriority').value),name=$('goalName').value.trim();
+    if(!name||!validNumber(price,.01)||!validNumber(priority,1,5)){toast('Проверьте название, стоимость и приоритет');return}
+    const g={id,name,description:$('goalDescription').value.trim(),price,priority,date:$('goalDate').value,status:$('goalStatus').value,photo:pendingPhoto,history:existing?.history||[],createdAt:existing?.createdAt||Date.now()};
+    if(!transact(()=>{if(existing)Object.assign(existing,g);else state.goals.push(g)}))return;hide('goalOverlay');renderGoals();toast('Цель сохранена')
+  };
+  $('deleteGoal').onclick=()=>{if(!selectedGoalId||!confirm('Удалить цель вместе с историей пополнений?'))return;if(!transact(()=>{state.goals=state.goals.filter(g=>g.id!==selectedGoalId)}))return;hide('goalOverlay');renderGoals();toast('Цель удалена')};
+  $('editGoalBtn').onclick=()=>openGoalForm(selectedGoalId);$('topupGoalBtn').onclick=()=>{hide('detailOverlay');$('topupAmount').value='';$('topupNote').value='';show('topupOverlay')};
+  $('topupForm').onsubmit=e=>{e.preventDefault();const g=state.goals.find(x=>x.id===selectedGoalId),amount=Number($('topupAmount').value);if(!g||!validNumber(amount,.01)||g.status==='cancelled'){toast('Нельзя пополнить отменённую цель. Проверьте сумму и статус.');return}if(!transact(()=>{g.history.push({amount,date:Date.now(),note:$('topupNote').value.trim()})}))return;hide('topupOverlay');renderGoals();openGoalDetail(g.id);toast(isComplete(g)?'Цель достигнута!':'Пополнение добавлено')};
+  $('openHistory').onclick=renderHistory;$('prevMonth').onclick=()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()-1,1);renderCalendar()};$('nextMonth').onclick=()=>{currentMonth=new Date(currentMonth.getFullYear(),currentMonth.getMonth()+1,1);renderCalendar()};
+  $('shiftStatus').onchange=updateShiftForm;
+  $('shiftForm').onsubmit=e=>{e.preventDefault();const date=$('shiftDate').value,status=$('shiftStatus').value,earnings=Number($('shiftEarnings').value||0);if(!validNumber(earnings,0)){toast('Заработок должен быть неотрицательным числом');return}
+    const record={hasShift:status!=='none',status,earnings:status==='planned'||status==='worked'?earnings:0,note:$('shiftNote').value.trim()};if(!transact(()=>{state.shifts[date]=record}))return;hide('shiftOverlay');renderCalendar();toast(status==='none'?'Выходной сохранён':'Статус смены сохранён')};
+  $('deleteShift').onclick=()=>{const date=$('shiftDate').value;if(!transact(()=>{delete state.shifts[date]}))return;hide('shiftOverlay');renderCalendar();toast('Запись удалена')};
+  $('navGoals').onclick=()=>switchPage('goals');$('navShifts').onclick=()=>switchPage('shifts');
+  document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>hide(btn.dataset.close));
+  document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)hide(ov.id)}));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){const opened=[...document.querySelectorAll('.overlay.show')];if(opened.length)hide(opened[opened.length-1].id)}
+    if(e.key==='Tab'&&activeDialog?.classList.contains('show')){const nodes=[...activeDialog.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(el=>el.offsetParent!==null);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+  });
+  renderGoals();renderCalendar();
+})();
+</script>
+</body>
+</html>
